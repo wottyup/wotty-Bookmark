@@ -1,6 +1,6 @@
 {
   "name": "@bookmark-vault/sidebar-extension",
-  "version": "0.12.4",
+  "version": "0.24.5",
   "private": true,
   "type": "module",
   "scripts": {

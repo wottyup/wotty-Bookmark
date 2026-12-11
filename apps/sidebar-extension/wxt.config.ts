@@ -1,4 +1,5 @@
 import { defineConfig } from 'wxt';
+import { version } from '../../package.json';
 
 export default defineConfig({
   modules: ['@wxt-dev/module-react'],
@@ -23,8 +24,8 @@ export default defineConfig({
     name: 'wotty bookmark sidebar',
     short_name: 'Bookmarks',
     description: 'A private sidebar for your self-hosted bookmark library.',
-    version: '0.12.4',
-    version_name: '0.12.4',
+    version: version.split('-')[0],
+    version_name: version,
     permissions: ['tabs', 'storage', 'unlimitedStorage', 'bookmarks', 'scripting'],
     commands: {
       'toggle-sidebar': {
