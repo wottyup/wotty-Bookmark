@@ -24,7 +24,7 @@ export default defineConfig({
     short_name: 'Bookmarks',
     description: 'A private sidebar for your self-hosted bookmark library.',
     version: '0.12.4',
-    version_name: '0.12.4-dev.10',
+    version_name: '0.12.4',
     permissions: ['tabs', 'storage', 'unlimitedStorage', 'bookmarks', 'scripting'],
     commands: {
       'toggle-sidebar': {
