@@ -1,8 +1,4 @@
-# 自部署与备份恢复演练
-
-日期：2026-08-25  
-任务：`deployment-recovery`  
-结论：`SQLITE MIGRATION - RECOVERY RECHECK REQUIRED`
+# 部署与备份恢复
 
 本文覆盖单机 Docker Compose 部署、Caddy 反向代理、SQLite 元数据和 WebDAV 加密文件的备份恢复边界。备份命令必须针对专用部署或恢复项目执行，不得对生产卷使用宽泛删除命令。
 
@@ -33,7 +29,7 @@ docker compose --env-file infra/.env \
   -f infra/docker-compose.production.yml up -d
 ```
 
-如果要部署某个固定版本，将 `IMAGE_TAG` 改为 Actions 发布的 Git tag（例如 `v0.0.59`），不要依赖 `latest`。仓库当前所有者是 `sevencnup`；如果仓库转移到其他组织，需同步修改 `GHCR_NAMESPACE`。
+如果要部署某个固定版本，将 `IMAGE_TAG` 改为 Actions 发布的 Git tag（例如 `v0.24.4-dev.10`），不要依赖 `latest`。仓库当前所有者是 `wottyup`；如果仓库转移到其他组织，需同步修改 `GHCR_NAMESPACE`。
 
 ## 生产部署
 

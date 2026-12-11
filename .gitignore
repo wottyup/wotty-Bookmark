@@ -32,6 +32,19 @@ coverage/
 playwright-report/
 test-results/
 
+# Internal plans, design context and development records
+.impeccable.md
+*_PLAN.md
+DEVELOPMENT_*.md
+VERSION_RECORD.md
+/apps/admin-web/BOOKMARK_LIBRARY_DISPLAY_OPTIMIZATION.md
+/apps/sidebar-extension/RELEASE_AUDIT.md
+/apps/sidebar-extension/STORE_LISTING.md
+/docs/
+/infra/docs/development-records/
+/infra/docs/version-records/
+/tests/webdav/README.md
+
 # Local tools, logs and editor files
 .ai/
 .claude/
