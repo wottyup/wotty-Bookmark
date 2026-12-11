@@ -2,12 +2,13 @@ import { browser } from 'wxt/browser';
 
 export const DRAWER_LOAD_MESSAGE = 'wotty-bookmark:load-floating-drawer';
 export const DRAWER_FACTORY_KEY = '__wotty_bookmark_drawer_v1__';
-export const DRAWER_OPEN_DURATION_MS = 180;
-export const DRAWER_CLOSE_DURATION_MS = 140;
+export const DRAWER_OPEN_DURATION_MS = 120;
+export const DRAWER_CLOSE_DURATION_MS = 90;
 
 export interface FloatingDrawerOptions {
   shadow: ShadowRoot;
   panel: HTMLElement;
+  resizeHandle?: HTMLElement;
   mobile: boolean;
   onClose: () => void;
   onOpened: () => void;

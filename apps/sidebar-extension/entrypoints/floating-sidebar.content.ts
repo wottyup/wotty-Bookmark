@@ -4,7 +4,7 @@ import { getMobileBookmarkPanelGeometry, getMobileFloatingEntryGeometry } from '
 import { shouldDiscardUnusedPrewarm, shouldPrewarmSidebar, SIDEBAR_LAST_OPENED_KEY } from '../src/lib/sidebar-prewarm';
 import { SIDEBAR_READY_MESSAGE, SIDEBAR_READY_REQUEST_MESSAGE } from '../src/lib/sidebar-ready';
 import { SIDEBAR_CLOSE_MESSAGE } from '../src/lib/sidebar-messages';
-import { DRAWER_CLOSE_DURATION_MS, DRAWER_OPEN_DURATION_MS, loadFloatingDrawer, type FloatingDrawer } from '../src/lib/floating-drawer';
+import { DRAWER_OPEN_DURATION_MS, loadFloatingDrawer, type FloatingDrawer } from '../src/lib/floating-drawer';
 import { applySidebarSurface, isSidebarTheme, SIDEBAR_SURFACE_MESSAGE, SIDEBAR_THEME_PREFERENCES_KEY } from '../src/lib/sidebar-surface';
 
 const HOST_ID = 'wotty-bookmark-floating-sidebar';
@@ -222,17 +222,14 @@ const styles = `
 .resize-handle {
   position: absolute;
   top: 0;
-  right: calc(var(--wotty-sidebar-width) + var(--wotty-scrollbar-width) + 4px);
+  left: -5px;
   z-index: 3;
   width: 8px;
-  height: 100vh;
-  height: 100dvh;
+  height: 100%;
   cursor: col-resize;
   opacity: 0;
   pointer-events: none;
   touch-action: none;
-  transform: translate3d(calc(var(--wotty-sidebar-width) + 48px), 0, 0);
-  transition: transform ${DRAWER_CLOSE_DURATION_MS}ms cubic-bezier(0.22, 1, 0.36, 1), opacity ${DRAWER_CLOSE_DURATION_MS}ms ease;
 }
 
 .resize-handle::after {
@@ -250,9 +247,6 @@ const styles = `
 }
 
 :host([data-open='true']) .resize-handle {
-  transform: translate3d(0, 0, 0);
-  transition-duration: ${DRAWER_OPEN_DURATION_MS}ms, ${DRAWER_OPEN_DURATION_MS}ms;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1), ease;
   opacity: 0.6;
   pointer-events: auto;
 }
@@ -655,6 +649,7 @@ export default defineContentScript({
 
     const resizeHandle = document.createElement('div');
     resizeHandle.className = 'resize-handle';
+    resizeHandle.hidden = true;
     resizeHandle.setAttribute('aria-hidden', 'true');
     resizeHandle.setAttribute('aria-label', '调整书签侧栏宽度');
     resizeHandle.setAttribute('aria-orientation', 'vertical');
@@ -674,7 +669,7 @@ export default defineContentScript({
     toggleIcon.src = browser.runtime.getURL('/logo.webp');
     toggle.append(toggleIcon);
 
-    shadow.append(style, panel, resizeHandle, toggle);
+    shadow.append(style, panel, toggle);
     document.documentElement.append(host);
 
     const surfaceReady = restoreSidebarSurface(host);
@@ -682,10 +677,15 @@ export default defineContentScript({
     let drawerPromise: Promise<FloatingDrawer> | undefined;
     const ensureDrawer = () => drawerPromise ??= Promise.all([loadFloatingDrawer(), surfaceReady]).then(([mount]) => {
       if (!host.isConnected) throw new Error('侧栏已关闭');
-      drawer = mount({ shadow, panel, mobile: false, onClose: () => setOpen(false), onOpened: () => { finishOpening(); } });
+      drawer = mount({ shadow, panel, resizeHandle, mobile: false, onClose: () => setOpen(false), onOpened: () => { finishOpening(); } });
       return drawer;
     }).catch((error: unknown) => { drawerPromise = undefined; throw error; });
-    const prepareDrawer = () => { if (!drawer) void ensureDrawer().catch(() => undefined); };
+    const prepareDrawer = () => {
+      void ensureDrawer().then(() => {
+        // Pointer/focus intent prepares the cached view before the click.
+        if (host.isConnected && document.visibilityState === 'visible' && !frameLoadStarted) startFrameLoad(!isOpen);
+      }).catch(() => undefined);
+    };
 
     let isOpen = false;
     let frameReady = false;
@@ -711,12 +711,16 @@ export default defineContentScript({
         requestFrameReady();
         return;
       }
+      // Reveal the cached view first; focus and refresh work can wait for the slide.
+      if (isOpen && openingTransitionPending) return;
       if (isOpen && shadow.activeElement !== frame) frame.focus({ preventScroll: true });
       frame.contentWindow?.postMessage({ type: SIDEBAR_VISIBILITY_MESSAGE, open: isOpen, sync: !openingTransitionPending }, frameOrigin);
     };
     let autoCloseTimer: number | undefined;
     let preferredSidebarWidth = DEFAULT_SIDEBAR_WIDTH;
     let resizePointerId: number | undefined;
+    let resizeStartX = 0;
+    let resizeStartWidth = DEFAULT_SIDEBAR_WIDTH;
     let preferredTogglePosition = DEFAULT_TOGGLE_POSITION;
     let togglePointerId: number | undefined;
     let toggleStartClientY = 0;
@@ -846,6 +850,12 @@ export default defineContentScript({
       if (!frameLoadStarted) startFrameLoad();
       notifyFrameVisibility();
     };
+    const updateResizeHandle = () => {
+      const available = isOpen && frameReady;
+      resizeHandle.hidden = !available;
+      resizeHandle.setAttribute('aria-hidden', String(!available));
+      resizeHandle.tabIndex = available ? 0 : -1;
+    };
     const setOpen = (open: boolean, returnFocus = true) => {
       if (open) delete host.dataset.instantClose;
       isOpen = open;
@@ -857,8 +867,7 @@ export default defineContentScript({
       toggle.title = open ? '收起书签侧栏；可上下拖动调整位置' : '展开书签侧栏；可上下拖动调整位置';
       panel.setAttribute('aria-hidden', String(!open));
       frame.tabIndex = open ? 0 : -1;
-      resizeHandle.setAttribute('aria-hidden', String(!open));
-      resizeHandle.tabIndex = open ? 0 : -1;
+      updateResizeHandle();
 
       if (open) {
         hasOpenedThisPage = true;
@@ -927,6 +936,7 @@ export default defineContentScript({
         window.clearTimeout(frameReadyTimer);
         panel.dataset.frameReady = 'true';
         delete panel.dataset.frameError;
+        updateResizeHandle();
         resetAutoCloseTimer();
         notifyFrameVisibility();
         return;
@@ -945,6 +955,7 @@ export default defineContentScript({
       frameLoadStarted = true;
       frameWasPrewarmed = prewarm;
       frameReady = false;
+      updateResizeHandle();
       framePointerInside = false;
       window.clearTimeout(autoCloseTimer);
       delete panel.dataset.frameReady;
@@ -1023,16 +1034,21 @@ export default defineContentScript({
     const onResizeStart = (event: PointerEvent) => {
       if (!isOpen || event.button !== 0) return;
       event.preventDefault();
+      event.stopPropagation();
       resizePointerId = event.pointerId;
+      resizeStartX = event.clientX;
+      resizeStartWidth = constrainSidebarWidth(preferredSidebarWidth);
       resizeHandle.setPointerCapture(event.pointerId);
       host.dataset.resizing = 'true';
     };
     const onResizeMove = (event: PointerEvent) => {
       if (resizePointerId !== event.pointerId) return;
-      setSidebarWidth(window.innerWidth - scrollbarInset - event.clientX);
+      event.stopPropagation();
+      setSidebarWidth(resizeStartWidth + resizeStartX - event.clientX);
     };
     const onResizeEnd = (event: PointerEvent) => {
       if (resizePointerId !== event.pointerId) return;
+      event.stopPropagation();
       if (resizeHandle.hasPointerCapture(event.pointerId)) resizeHandle.releasePointerCapture(event.pointerId);
       resizePointerId = undefined;
       delete host.dataset.resizing;

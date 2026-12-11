@@ -16,7 +16,7 @@ const styles = `
   right: calc(8px + var(--wotty-scrollbar-width, 0px));
   width: var(--wotty-sidebar-width, 390px);
   height: calc(100% - 16px);
-  overflow: hidden;
+  overflow: visible;
   border: 1px solid var(--wotty-sidebar-line, #e2e8f0);
   border-radius: 22px;
   background: var(--wotty-sidebar-canvas, #f8fafc);
@@ -37,7 +37,9 @@ const styles = `
   border-width: var(--wotty-drawer-border, 1px);
   border-radius: var(--wotty-drawer-radius, 22px);
 }
-.drawer-body { width: 100%; height: 100%; }
+.drawer-body { width: 100%; height: 100%; overflow: hidden; border-radius: inherit; }
+.drawer-resize-slot { display: contents; }
+.drawer-popup[data-ending-style][data-swipe-dismiss] { transition-duration: ${DRAWER_CLOSE_DURATION_MS}ms; }
 .drawer-grip { position: absolute; z-index: 3; top: 0; left: calc(50% - 28px); width: 56px; height: 16px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .drawer-grip::after { position: absolute; top: 4px; left: 14px; width: 28px; height: 3px; border-radius: 3px; background: #94a3b8; opacity: .65; content: ''; }
 .drawer-popup[data-swiping] .drawer-grip { cursor: grabbing; }
@@ -56,6 +58,9 @@ function FloatingDrawerView({ open, options }: { open: boolean; options: Floatin
     // The lazy-loading panel must stay hidden until the drawer contains it.
     options.panel.hidden = false;
   }, [options.panel]);
+  const attachResizeHandle = useCallback((node: HTMLDivElement | null) => {
+    if (node && options.resizeHandle && options.resizeHandle.parentNode !== node) node.append(options.resizeHandle);
+  }, [options.resizeHandle]);
 
   return <Drawer.Root open={open} modal={false} disablePointerDismissal swipeDirection="right"
     onOpenChange={(next) => { if (!next) options.onClose(); }}
@@ -68,6 +73,7 @@ function FloatingDrawerView({ open, options }: { open: boolean; options: Floatin
           <Drawer.Title className="drawer-label">书签侧栏</Drawer.Title>
           <div className="drawer-grip" title="向右拖动收起书签侧栏" aria-hidden="true" />
           <div className="drawer-body" ref={attachPanel} />
+          {options.resizeHandle && <div className="drawer-resize-slot" ref={attachResizeHandle} />}
         </Drawer.Popup>
       </Drawer.Viewport>
     </Drawer.Portal>
