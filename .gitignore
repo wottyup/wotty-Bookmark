@@ -1,0 +1,45 @@
+# Dependencies and generated output
+node_modules/
+dist/
+target/
+coverage/
+.vite/
+.wxt/
+.output/
+.pnpm-store/
+*.tsbuildinfo
+/apps/admin-web/vite.config.js
+/apps/admin-web/vite.config.d.ts
+
+# Local configuration, credentials and runtime data
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+/data/
+
+# Local packages, screenshots and QA output
+/artifacts/
+playwright-report/
+test-results/
+
+# Local tools, logs and editor files
+.ai/
+.claude/
+.idea/
+.vscode/
+*.log
+*.map.tmp
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

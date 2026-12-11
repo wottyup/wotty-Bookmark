@@ -1,0 +1,10 @@
+{
+  "extends": "./.wxt/tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "jsx": "react-jsx"
+  },
+  "include": [".wxt/tsconfig.json", ".wxt/wxt.d.ts", "src", "entrypoints", "wxt.config.ts"]
+}
