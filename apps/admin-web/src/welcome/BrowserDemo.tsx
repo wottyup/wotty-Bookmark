@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { BookmarkCheck } from 'pulsoicon-react/icons/bookmark-check'
 import { ChevronLeft } from 'pulsoicon-react/icons/chevron-left'
 import { LockKeyhole } from 'pulsoicon-react/icons/lock-keyhole'
@@ -6,7 +6,7 @@ import { MousePointerClick } from 'pulsoicon-react/icons/mouse-pointer-click'
 import { PanelRight } from 'pulsoicon-react/icons/panel-right'
 import { BookmarkIcon } from '../BookmarkIcon'
 import {
-  ArrowUpRight, ChevronDown, ChevronRight, Cloud, Folder, Laptop,
+  ArrowUpRight, Check, ChevronDown, ChevronRight, Cloud, Folder, FolderOpen, Laptop,
   Moon, Search, ShieldCheck, Sun, X,
 } from '../icons'
 
@@ -60,6 +60,103 @@ function BookmarkLink({ link, shortcut }: { link: Bookmark; shortcut?: number })
       <small>{new URL(link.url).hostname.replace(/^www\./, '')}</small>
       <ArrowUpRight size={15} />
     </a>
+  )
+}
+
+type FolderPickerProps = {
+  names: string[]
+  value: string
+  onChange: (name: string) => void
+}
+
+function FolderPicker({ names, value, onChange }: FolderPickerProps) {
+  const listId = useId()
+  const [active, setActive] = useState<number | null>(null)
+  const selected = names.indexOf(value)
+  const open = active !== null
+
+  function choose(index: number) {
+    onChange(names[index])
+    setActive(null)
+  }
+
+  function handleKey(event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.nativeEvent.isComposing || event.ctrlKey || event.metaKey) return
+    switch (event.key) {
+      case 'ArrowDown':
+        setActive(open ? Math.min(active + 1, names.length - 1) : selected)
+        break
+      case 'ArrowUp':
+        setActive(open ? Math.max(active - 1, 0) : selected)
+        break
+      case 'Home':
+        setActive(0)
+        break
+      case 'End':
+        setActive(names.length - 1)
+        break
+      case 'Enter':
+      case ' ':
+        if (!open) return
+        choose(active)
+        break
+      case 'Escape':
+        if (!open) return
+        setActive(null)
+        break
+      default:
+        return
+    }
+    event.preventDefault()
+  }
+
+  return (
+    <div className="demo-picker">
+      <button
+        type="button"
+        className="picker-trigger"
+        role="combobox"
+        aria-label="选择收藏文件夹"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        aria-activedescendant={open ? `${listId}-${active}` : undefined}
+        onClick={event => {
+          event.currentTarget.focus({ preventScroll: true })
+          setActive(open ? null : selected)
+        }}
+        onBlur={() => setActive(null)}
+        onKeyDown={handleKey}
+      >
+        <Folder size={17} />
+        <span>{value}</span>
+        <ChevronDown size={16} animated={false} />
+      </button>
+      {open && (
+        <ul
+          id={listId}
+          role="listbox"
+          aria-label="收藏文件夹"
+          className="picker-menu"
+          onMouseDown={event => event.preventDefault()}
+        >
+          {names.map((name, index) => (
+            <li
+              key={name}
+              id={`${listId}-${index}`}
+              role="option"
+              aria-selected={index === selected}
+              data-active={index === active}
+              onPointerMove={() => setActive(index)}
+              onClick={() => choose(index)}
+            >
+              <Folder size={17} />
+              <span>{name}</span>
+              {index === selected && <Check size={16} animated={false} />}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }
 
@@ -141,8 +238,9 @@ function Library({ page }: { page: Bookmark }) {
         </button>
       </div>
       <div className="demo-search">
-        <Search size={17} />
+        <label htmlFor="demo-search-input"><Search size={17} /></label>
         <input
+          id="demo-search-input"
           ref={search}
           type="text"
           value={query}
@@ -157,14 +255,8 @@ function Library({ page }: { page: Bookmark }) {
         {query && <button onClick={() => { setQuery(''); search.current?.focus() }} aria-label="清空搜索"><X size={16} /></button>}
       </div>
       <div className="save-row">
-        <label>
-          <Folder size={16} />
-          <select value={folder} aria-label="选择收藏文件夹" onChange={event => setFolder(event.target.value)}>
-            {folders.map(group => <option key={group.name}>{group.name}</option>)}
-          </select>
-          <ChevronDown size={15} />
-        </label>
-        <button aria-pressed={!!favorite} aria-label={favorite ? '取消收藏当前页' : '收藏当前页'} onClick={toggleSave}>
+        <FolderPicker names={folders.map(group => group.name)} value={folder} onChange={setFolder} />
+        <button className="save-current" aria-pressed={!!favorite} aria-label={favorite ? '取消收藏当前页' : '收藏当前页'} onClick={toggleSave}>
           {favorite ? <><BookmarkCheck size={16} /> 已收藏</> : <><BookmarkIcon size={16} /> 收藏当前页</>}
         </button>
       </div>
@@ -176,14 +268,15 @@ function Library({ page }: { page: Bookmark }) {
           ))}
         </> : folders.map(group => {
           const open = expanded.includes(group.name)
+          const FolderIcon = open ? FolderOpen : Folder
           return (
             <div className="library-folder" key={group.name}>
               <button
                 aria-expanded={open}
                 onClick={() => setExpanded(open ? expanded.filter(name => name !== group.name) : [...expanded, group.name])}
               >
-                <ChevronRight size={15} />
-                <Folder size={18} strokeWidth={1.5} />
+                <ChevronRight size={15} animated={false} />
+                <FolderIcon size={18} strokeWidth={1.7} />
                 {group.name}
                 <small>{group.links.length}</small>
               </button>
@@ -217,7 +310,7 @@ export function BrowserDemo({ open, onOpenChange }: { open: boolean; onOpenChang
             <a className="address" href={page.url} target="_blank" rel="noreferrer">
               <LockKeyhole size={13} /> unsplash.com
             </a>
-            <button aria-expanded={open} aria-label={toggleLabel} title={toggleLabel} onClick={() => onOpenChange(!open)}>
+            <button aria-controls="demo-sidebar" aria-expanded={open} aria-label={toggleLabel} title={toggleLabel} onClick={() => onOpenChange(!open)}>
               <PanelRight size={19} />
             </button>
           </div>
@@ -228,13 +321,13 @@ export function BrowserDemo({ open, onOpenChange }: { open: boolean; onOpenChang
             </a>
             <p className="demo-hint">
               <MousePointerClick size={18} />
-              {open ? '试试搜索「Figma」或收藏这张照片' : '点击右侧的书签图标，重新打开侧栏'}
+              {open ? '搜索「Figma」或收藏这张照片' : '点击右侧圆钮，打开书签侧栏'}
             </p>
-            <div className="library-drawer" inert={!open}>
+            <div className="library-drawer" id="demo-sidebar" inert={!open}>
               <Library page={page} />
             </div>
-            <button className="edge-toggle" aria-label={toggleLabel} aria-expanded={open} title={toggleLabel} onClick={() => onOpenChange(!open)}>
-              <img src="/logo.webp" width="24" height="23" alt="" />
+            <button className="edge-toggle" aria-controls="demo-sidebar" aria-label={toggleLabel} aria-expanded={open} title={toggleLabel} onClick={() => onOpenChange(!open)}>
+              <img src="/logo.webp" width="27" height="27" alt="" />
             </button>
           </div>
         </div>
