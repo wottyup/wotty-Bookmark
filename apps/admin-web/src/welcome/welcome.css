@@ -106,8 +106,8 @@ img { display: block; object-fit: contain; }
 }
 
 h1 {
-  font-size: clamp(54px, 5.65vw, 86px);
-  line-height: 1.22;
+  font-size: clamp(2.625rem, 4.5vw, 4rem);
+  line-height: 1.25;
   font-weight: 750;
   letter-spacing: -.055em;
 }
@@ -328,7 +328,7 @@ details[open] summary svg { transform: rotate(45deg); }
   .menu-toggle svg { width: 22px; }
   .sky { height: 870px; background-position: center, center, 38% 47%; }
   .intro { padding: 52px 14px 44px; }
-  h1 { font-size: clamp(43px, 11.8vw, 59px); line-height: 1.18; }
+  h1 { font-size: clamp(2.25rem, 9.5vw, 2.875rem); }
   h1 span { display: block; margin-top: 3px; }
   .intro p { font-size: 15px; max-width: 22em; line-height: 1.85; margin-top: 19px; }
   .hero-actions { gap: 12px; margin-top: 25px; }
@@ -364,7 +364,7 @@ details[open] summary svg { transform: rotate(45deg); }
 
 @media (min-width: 1051px) and (max-height: 820px) {
   .intro { padding-block: 51px 48px; }
-  h1 { font-size: min(5.65vw, 74px); }
+  h1 { font-size: min(4.5vw, 3.75rem); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
