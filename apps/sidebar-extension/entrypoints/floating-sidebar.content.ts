@@ -309,8 +309,16 @@ const styles = `
 }
 
 :host([data-open='true']) .edge-toggle {
+  right: calc(1px + var(--wotty-scrollbar-width));
+  width: 24px;
+  height: 24px;
   background: #eff6ff;
   box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.46), 0 4px 12px rgba(15, 23, 42, 0.24);
+}
+
+:host([data-open='true']) .edge-toggle img {
+  width: 18px;
+  height: 18px;
 }
 
 :host([data-positioning='true']) .edge-toggle {

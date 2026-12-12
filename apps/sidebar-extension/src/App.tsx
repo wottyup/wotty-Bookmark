@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowUp, Check, ChevronDown, ChevronRight, Cloud, ExternalLink, Folder, FolderOpen, GripVertical, Keyboard, Laptop, LayoutPanelTop, ListChevronsDownUp, ListChevronsUpDown, LoaderCircle, LogIn, MoreHorizontal, Palette, PanelTopOpen, Plus, RefreshCw, Search, Server, Trash2, X } from './icons';
+import { ArrowUp, Check, ChevronRight, Cloud, ExternalLink, Folder, GripVertical, Keyboard, Laptop, LayoutPanelTop, ListChevronsDownUp, ListChevronsUpDown, LoaderCircle, LogIn, Palette, PanelTopOpen, Plus, RefreshCw, Search, Server, Trash2, X } from './icons';
 import { BookmarkIcon as Bookmark, SaveBookmarkIcon } from './components/BookmarkIcon';
 import { closeMobilePage, getActiveTab, getTabsApi, openBookmark, openBookmarks } from './lib/browser-api';
 import type { BookmarkNode } from './lib/browser-api';
@@ -44,7 +44,7 @@ const LANGUAGE_REFRESH_INTERVAL_MS = 10 * 60_000;
 const PREFERENCE_FOCUS_MIN_INTERVAL_MS = 10_000;
 const isMobilePage = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('mobile') === '1';
 const isAndroid = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
-const BOOKMARK_TREE_ROW_HEIGHT = isMobilePage ? 40 : 32;
+const BOOKMARK_TREE_ROW_HEIGHT = isMobilePage ? 44 : 40;
 const SEARCH_ROW_HEIGHT = isMobilePage ? 48 : 44;
 const SIDEBAR_VISIBILITY_MESSAGE = 'wotty-bookmark:sidebar-visibility';
 const isBackgroundPrewarm = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('prewarm') === '1';
@@ -997,7 +997,12 @@ function App({ onInitialViewReady }: { onInitialViewReady: () => void }) {
     return () => window.cancelAnimationFrame(frame);
   }, [sidebarOpen, searchFocusRequest, needsServerConnection, modal, isThemeSettingsOpen, isShortcutSettingsOpen]);
 
-  return <SidebarUiLocalization locale={locale}><main className={`app-shell self-hosted-library app-theme--${themePreferences.theme} ${isMobilePage ? 'mobile-page' : ''} ${keyboardOpen ? 'keyboard-open' : ''} ${compactToolbar && !isMobilePage ? 'is-compact-toolbar' : ''}`} style={{ '--sidebar-theme-text-color': themePreferences.customTextColor, '--sidebar-theme-background-image': themePreferences.backgroundImage ? `url("${themePreferences.backgroundImage}")` : 'none', '--sidebar-theme-surface-opacity': (100 - themePreferences.customBackgroundTransparency) / 100 } as React.CSSProperties}>
+  return <SidebarUiLocalization locale={locale}><main className={`app-shell self-hosted-library app-theme--${themePreferences.theme} ${isMobilePage ? 'mobile-page' : ''} ${keyboardOpen ? 'keyboard-open' : ''} ${compactToolbar && !isMobilePage ? 'is-compact-toolbar' : ''}`} style={{
+    '--bookmark-row-height': `${BOOKMARK_TREE_ROW_HEIGHT}px`,
+    '--sidebar-theme-text-color': themePreferences.customTextColor,
+    '--sidebar-theme-background-image': themePreferences.backgroundImage ? `url("${themePreferences.backgroundImage}")` : 'none',
+    '--sidebar-theme-surface-opacity': (100 - themePreferences.customBackgroundTransparency) / 100,
+  } as React.CSSProperties}>
     <header className="topbar"><div className="brand-lockup"><div className="brand-mark"><img alt="WOTTY BOOKMARK" className="brand-logo-img" src="/logo.webp" /></div><div><div className="brand-title">书签库</div><div className="brand-subtitle">wotty · bookmark library</div></div></div><div className="topbar-actions"><div aria-label="书签来源" className="source-mode-switch" role="group"><button aria-pressed={isBrowserSource} className={`source-mode-option ${isBrowserSource ? 'is-active' : ''}`} disabled={loading || busy} onClick={() => void selectSourceMode('browser')} title="切换到本地书签" type="button"><Laptop size={13} /><span>本地</span></button><button aria-pressed={!isBrowserSource} className={`source-mode-option ${!isBrowserSource ? 'is-active' : ''} ${connection ? 'has-connection' : ''}`} disabled={loading || busy} onClick={() => void selectSourceMode('server')} title={connection ? '云端书签设置' : '切换到云端书签'} type="button"><Cloud size={13} /><span>云端</span>{connection && <i aria-label="已连接" className="source-mode-status-dot" />}</button></div><button aria-expanded={isThemeSettingsOpen} aria-haspopup="dialog" aria-label="主题设置" className={`theme-settings-button ${isThemeSettingsOpen ? 'is-active' : ''}`} onClick={() => { setIsShortcutSettingsOpen(false); setIsThemeSettingsOpen((open) => !open); }} title="主题设置" type="button"><Palette size={15} /></button>{!isMobilePage && <button aria-label={compactToolbar ? '展开工具区' : '收起工具区'} aria-pressed={compactToolbar} className="compact-toolbar-button" onClick={toggleCompactToolbar} title={compactToolbar ? '展开工具区' : '收起工具区'} type="button">{compactToolbar ? <PanelTopOpen size={15} /> : <LayoutPanelTop size={15} />}</button>}{isMobilePage && <button aria-label="关闭书签库" className="mobile-close-button" onClick={() => void closeMobilePage().catch(() => setError('无法关闭书签库'))} title="关闭书签库" type="button"><X size={17} /></button>}</div></header>
     <div className="sidebar-tools">
       <div className="auxiliary-toolbar">
@@ -1124,11 +1129,9 @@ function VirtualBookmarkList({ cutNodeId, ordering, visible, expanded, folderBoo
       transform: `translate3d(${drag.x - drag.offsetX}px, ${drag.y - drag.offsetY}px, 0)`,
     } as React.CSSProperties}>
       <div className="bookmark-row-main">
-        <span className="folder-toggle-spacer" />
-        <span className={`node-icon ${draggedNode.url ? '' : 'folder-color'}`}>{draggedNode.url ? <Favicon enabled={false} url={draggedNode.url} /> : <span className="folder-icon-card">{expanded.has(drag.id) ? <FolderOpen size={15} /> : <Folder size={15} />}</span>}</span>
-        <span className="bookmark-title">{draggedNode.title}</span>
-        {!draggedNode.url && <span className="folder-count-badge">{folderBookmarkCounts.get(drag.id) ?? 0}</span>}
-        <span className="bookmark-actions"><span className="row-more-button"><MoreHorizontal size={16} /></span></span>
+        <NodeIcon url={draggedNode.url} loadFavicons={false} />
+        <span className="bookmark-title">{draggedNode.title || '未命名'}</span>
+        <NodeMetadata url={draggedNode.url} bookmarkCount={folderBookmarkCounts.get(drag.id) ?? 0} />
       </div>
     </div>, ordering.container.current?.closest('.app-shell') ?? document.body)}
     </>
@@ -1173,6 +1176,17 @@ const SearchResultRow = memo(function SearchResultRow({ breadcrumb, cut, loadFav
   );
 });
 
+function NodeIcon({ url, loadFavicons }: { url?: string; loadFavicons: boolean }) {
+  return <span className="node-icon">
+    {url ? <Favicon enabled={loadFavicons} url={url} /> : <Folder size={18} strokeWidth={1.5} />}
+  </span>;
+}
+
+function NodeMetadata({ url, bookmarkCount }: { url?: string; bookmarkCount: number }) {
+  if (url) return <span className="bookmark-url">{hostname(url)}</span>;
+  return <span aria-label={`${bookmarkCount} 个书签`} className="folder-count-badge">{bookmarkCount}</span>;
+}
+
 const NodeRow = memo(function NodeRow({ cut, canReorder, dragSource, rowOffset, dropPlacement, previousId, nextId, onReorder, node, bookmarkCount, expanded, selected, loadFavicons, onSelect, onToggle, onOpen, onEdit, onMove, onDelete }: { cut: boolean; canReorder: boolean; dragSource: boolean; rowOffset: number; dropPlacement?: 'inside'; previousId?: string; nextId?: string; onReorder?: (nodeId: string, targetId: string, placement: 'before' | 'after') => void; node: FlatBookmarkNode; bookmarkCount: number; expanded: boolean; selected: boolean; loadFavicons: boolean; onSelect: (nodeId: string) => void; onToggle: (nodeId: string) => void; onOpen: (url: string) => void; onEdit: (nodeId: string) => void; onMove: (nodeId: string) => void; onDelete: (nodeId: string) => void }) {
   const folder = isFolder(node);
   const depth = node.depth;
@@ -1183,7 +1197,7 @@ const NodeRow = memo(function NodeRow({ cut, canReorder, dragSource, rowOffset, 
     else if (node.url) onOpen(node.url);
   };
   const handleRowMainClick = (event: React.MouseEvent<HTMLDivElement>) => {
-    if (event.target instanceof Element && event.target.closest('button, .bookmark-actions, .drag-handle')) return;
+    if (event.target instanceof Element && event.target.closest('button, .bookmark-row-tools')) return;
     activateRow();
   };
 
@@ -1197,22 +1211,12 @@ const NodeRow = memo(function NodeRow({ cut, canReorder, dragSource, rowOffset, 
       style={{ '--depth': depth, transform: `translate3d(0, ${rowOffset}px, 0)` } as React.CSSProperties}
     >
       <div className="bookmark-row-main" onClick={handleRowMainClick} title={tooltip}>
-        {folder ? (
-          <button aria-expanded={expanded} aria-label={`${expanded ? '收起' : '展开'}文件夹 ${node.title}`} className="folder-toggle" onClick={() => { onSelect(node.id); onToggle(node.id); }} type="button">
-            {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+        {folder && (
+          <button aria-expanded={expanded} aria-label={`${expanded ? '收起' : '展开'}文件夹 ${node.title}`} className="folder-toggle" onClick={activateRow} type="button">
+            <ChevronRight size={15} />
           </button>
-        ) : (
-          <span className="folder-toggle-spacer" />
         )}
-        <span className={`node-icon ${folder ? 'folder-color' : ''}`}>
-          {folder ? (
-            <span className="folder-icon-card">
-              {expanded ? <FolderOpen size={15} /> : <Folder size={15} />}
-            </span>
-          ) : (
-            <Favicon enabled={loadFavicons} url={node.url!} />
-          )}
-        </span>
+        <NodeIcon url={node.url} loadFavicons={loadFavicons} />
         <button
           aria-describedby={canReorder ? 'bookmark-order-hint' : undefined}
           className="bookmark-title"
@@ -1221,16 +1225,16 @@ const NodeRow = memo(function NodeRow({ cut, canReorder, dragSource, rowOffset, 
         >
           {node.title || '未命名'}
         </button>
-        {folder && (
-          <span aria-label={`${bookmarkCount} 个书签`} className="folder-count-badge">
-            {bookmarkCount}
-          </span>
+        <NodeMetadata url={node.url} bookmarkCount={bookmarkCount} />
+        {!node.systemRoot && (
+          <div className="bookmark-row-tools">
+            {canReorder && <span aria-hidden="true" className="drag-handle" title="拖动排序"><GripVertical size={14} /></span>}
+            <BookmarkActionsMenu onEdit={() => onEdit(node.id)} onMove={() => onMove(node.id)} onDelete={() => onDelete(node.id)} order={onReorder ? {
+              onUp: previousId ? () => onReorder(node.id, previousId, 'before') : undefined,
+              onDown: nextId ? () => onReorder(node.id, nextId, 'after') : undefined,
+            } : undefined} />
+          </div>
         )}
-        {canReorder && <span aria-hidden="true" className="drag-handle" title="拖动排序"><GripVertical size={14} /></span>}
-        {!node.systemRoot && <BookmarkActionsMenu onEdit={() => onEdit(node.id)} onMove={() => onMove(node.id)} onDelete={() => onDelete(node.id)} order={onReorder ? {
-          onUp: previousId ? () => onReorder(node.id, previousId, 'before') : undefined,
-          onDown: nextId ? () => onReorder(node.id, nextId, 'after') : undefined,
-        } : undefined} />}
       </div>
     </div>
   );
