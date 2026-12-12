@@ -82,21 +82,9 @@ img { display: block; object-fit: contain; }
 
 .site-header nav a { min-height: 44px; gap: 3px; }
 .site-header nav a:hover, .instruction-actions a:not(.action):hover { color: var(--blue); }
-.header-actions { gap: 23px; }
+.header-actions { gap: 14px; }
 .github { justify-content: center; width: 32px; height: 44px; }
 .github:hover { transform: translateY(-2px); }
-.console-link {
-  padding: 0 19px;
-  height: 40px;
-  border-radius: 100px;
-  gap: 7px;
-  font-size: 14px;
-  white-space: nowrap;
-  font-weight: 500;
-  background-color: #14223a;
-  color: #fafdff;
-}
-.console-link:hover { background-color: #293f62; }
 .menu-toggle { display: none; }
 
 .intro {
@@ -154,7 +142,7 @@ h1 span { color: var(--blue); }
 .action:hover { transform: translateY(-2px); }
 .action-primary:hover { background-color: #034ad2; box-shadow: 0 9px 24px -4px #0754dc73; }
 .action-preview:hover { background-color: #fbfdff; }
-.action:active, .console-link:active { transform: translateY(1px); }
+.action:active { transform: translateY(1px); }
 
 /* Folded paper against the cloud bank. */
 .flight {
@@ -276,7 +264,6 @@ details[open] summary svg { transform: rotate(45deg); }
 @media (max-width: 1050px) {
   .site-header { width: 92%; }
   .site-header nav { gap: 21px; }
-  .header-actions { gap: 14px; }
   .wordmark { font-size: 20px; gap: 7px; }
   .page-width { width: 90%; }
   .flight-left { left: 8%; }
@@ -323,7 +310,6 @@ details[open] summary svg { transform: rotate(45deg); }
   .wordmark img { width: 28px; height: 28px; }
   .header-actions { gap: 5px; }
   .site-header .github { display: none; }
-  .console-link { height: 36px; gap: 4px; padding-inline: 14px; font-size: 13px; }
   .menu-toggle { margin-right: -8px; }
   .menu-toggle svg { width: 22px; }
   .sky { height: 870px; background-position: center, center, 38% 47%; }
@@ -358,8 +344,6 @@ details[open] summary svg { transform: rotate(45deg); }
 
 @media (max-width: 360px) {
   .site-header .wordmark { font-size: 15px; }
-  .console-link { padding-inline: 11px; }
-  .console-link svg { display: none; }
 }
 
 @media (min-width: 1051px) and (max-height: 820px) {

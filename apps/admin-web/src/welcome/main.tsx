@@ -75,7 +75,6 @@ function Header() {
         <a className="github" href={repository} aria-label="GitHub 项目主页" target="_blank" rel="noreferrer">
           <img src="/site/icons/github.png" width="22" height="22" alt="" />
         </a>
-        <a className="console-link" href="/login">管理后台 <ArrowUpRight size={16} /></a>
         <button
           ref={menuButton}
           className="menu-toggle"
