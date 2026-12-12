@@ -5,9 +5,11 @@ import { CirclePlay } from 'pulsoicon-react/icons/circle-play'
 import { Download } from 'pulsoicon-react/icons/download'
 import { Server } from 'pulsoicon-react/icons/server'
 import { ArrowUpRight, ChevronRight, Link2, Menu, Plus, X } from '../icons'
+import { BookmarkFooter } from './BookmarkFooter'
 import { BrowserDemo } from './BrowserDemo'
 import './welcome.css'
 import './demo.css'
+import './footer.css'
 
 const repository = 'https://github.com/wottyup/wotty-Bookmark'
 const releases = `${repository}/releases`
@@ -166,8 +168,13 @@ const questions = [
   ['使用前需要部署服务器吗？', '选择「本地」就能直接管理浏览器已有的书签。需要多台设备共用书签时，再部署服务并切换到「云端」。'],
   ['手机上也能用吗？', '安卓 Edge Canary 支持通过开发者菜单加载自行打包的 CRX 扩展。安装后，在普通网页点右侧的悬浮按钮即可打开书签面板。桌面版 ZIP 适用于 Chrome 和 Edge。'],
   ['如何导入已有的浏览器书签？', '在浏览器的书签管理器中将书签导出为 HTML 文件，再进入管理后台的「数据与备份」，将文件导入服务器书签库。'],
-  ['书签数据保存在哪里？', '本地书签由浏览器保管。云端书签保存在你部署的服务器上，侧边栏会在浏览器中缓存最近读取的书签。你可以在后台导出书签、备份数据，或撤销某台设备的访问权限。'],
-]
+  ['书签数据保存在哪里？', <>
+    本地书签由浏览器保管。云端书签保存在你部署的服务器上，侧边栏会在浏览器中缓存最近读取的书签。你可以在后台导出书签、备份数据，或撤销某台设备的访问权限。
+    <a className="text-link" href={`${repository}/blob/main/apps/sidebar-extension/PRIVACY.md`} target="_blank" rel="noreferrer">
+      隐私说明 <ArrowUpRight size={16} />
+    </a>
+  </>],
+] as const
 
 function Questions() {
   return (
@@ -224,13 +231,7 @@ function Welcome() {
         <Guide />
         <Questions />
       </main>
-      <footer>
-        <div className="page-width">
-          <Wordmark />
-          <a href={`${repository}/blob/main/apps/sidebar-extension/PRIVACY.md`} target="_blank" rel="noreferrer">隐私说明</a>
-          <a href={repository} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={15} /></a>
-        </div>
-      </footer>
+      <BookmarkFooter repository={repository} />
     </div>
   )
 }

@@ -1,0 +1,163 @@
+.bookmark-footer {
+  --ink: #152238;
+  --subtle: #475569;
+  --rule: rgb(21 34 56 / 13%);
+  --brand: #2563eb;
+  --link-height: 36px;
+  color: var(--ink);
+  background: #fff;
+  border-top: 1px solid var(--rule);
+  font: 14px/1.6 'Avenir Next', 'Segoe UI', 'DM Sans', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.footer-content {
+  width: min(calc(100% - 2 * clamp(22px, 5.5vw, 84px)), 1200px);
+  margin-inline: auto;
+}
+
+.footer-head, .footer-brand, .footer-search, .footer-tree h2, .footer-credits {
+  display: flex;
+  align-items: center;
+}
+
+.footer-head {
+  justify-content: space-between;
+  gap: 18px;
+  padding: clamp(32px, 3.6vw, 60px) 0 26px;
+}
+.footer-brand {
+  width: fit-content;
+  gap: 12px;
+  font-size: 21px;
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+.footer-head p { margin-top: 7px; color: var(--subtle); line-height: 1.85; }
+.footer-search {
+  width: min(340px, 40%);
+  height: 44px;
+  padding: 0 13px;
+  gap: 10px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  color: var(--subtle);
+  background: #f8fafc;
+  cursor: text;
+}
+.footer-search:focus-within {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgb(37 99 235 / 12%);
+}
+.footer-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--ink);
+  font-size: 13px;
+}
+.footer-search input::placeholder { color: var(--subtle); }
+.footer-search kbd {
+  padding: 0 6px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+}
+.bookmark-footer:not(:focus-within) kbd, .footer-search:focus-within kbd { display: none; }
+
+.footer-tree {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
+  gap: 16px;
+  padding-bottom: 26px;
+  /* Keep the search box still when filtering at the bottom of the page. */
+  min-height: calc(49px + 4 * var(--link-height) + 26px);
+}
+.footer-tree h2 {
+  gap: 9px;
+  padding: 10px 13px;
+  border-radius: 7px;
+  background: #f3f6fb;
+  font-size: 13px;
+  line-height: 1.6;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+.footer-tree h2 svg { color: var(--brand); fill: #dbeafe; }
+.footer-tree ul {
+  list-style: none;
+  border-left: 1px solid var(--rule);
+  margin: 8px 0 0 21px;
+  padding-left: 19px;
+}
+.footer-tree li { position: relative; }
+.footer-tree li::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -19px;
+  width: 12px;
+  border-top: 1px solid var(--rule);
+}
+.footer-domains {
+  display: grid;
+  grid-column: span 2;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+}
+.footer-domains h2, .footer-tree p { grid-column: 1 / -1; }
+.footer-tree p { padding: 20px 0; color: var(--subtle); }
+.footer-tree a, .footer-credits a {
+  display: inline-flex;
+  align-items: center;
+  color: var(--subtle);
+  font-size: 13px;
+}
+.footer-tree a { min-height: var(--link-height); overflow-wrap: anywhere; }
+.footer-tree a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.bookmark-footer a:hover { color: var(--brand); }
+
+.footer-credits {
+  gap: 20px;
+  border-top: 1px solid var(--rule);
+  min-height: 72px;
+  padding-block: 12px;
+}
+.footer-credits > span { margin-right: auto; color: var(--subtle); font-size: 12px; }
+.footer-credits a { min-height: 44px; gap: 6px; font-weight: 500; }
+.footer-credits img { opacity: .74; }
+.footer-credits b { width: 16px; text-align: center; font-size: 17px; font-weight: 400; }
+
+@media (max-width: 860px), (pointer: coarse) {
+  .bookmark-footer { --link-height: 44px; }
+}
+
+@media (max-width: 740px) {
+  .footer-head { flex-direction: column; align-items: stretch; padding-bottom: 20px; }
+  .footer-search { width: 100%; }
+  .footer-search kbd { display: none; }
+  .footer-tree {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    min-height: calc(2 * 47px + 7 * var(--link-height) + 12px + 26px);
+  }
+  .footer-tree h2 { padding: 9px; }
+  .footer-tree ul { margin-left: 12px; padding-left: 13px; }
+  .footer-tree li::before { left: -13px; width: 8px; }
+}
+
+@media (max-width: 560px) {
+  .footer-content { width: 89%; }
+  .footer-head { padding-top: 28px; }
+  .footer-credits { gap: 6px; min-height: 62px; padding-block: 8px; }
+  .footer-credits > span { font-size: 11px; }
+  .footer-credits a { min-width: 44px; justify-content: center; }
+  .footer-credits a span { display: none; }
+}

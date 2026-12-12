@@ -47,7 +47,7 @@ img { display: block; object-fit: contain; }
 }
 
 .site-header, .site-header nav, .site-header a, .header-actions, .wordmark,
-.hero-actions, .action, .text-link, .instruction-actions, .instruction-actions a, footer a {
+.hero-actions, .action, .text-link, .instruction-actions, .instruction-actions a {
   display: flex;
   align-items: center;
 }
@@ -82,7 +82,7 @@ img { display: block; object-fit: contain; }
 }
 
 .site-header nav a { min-height: 44px; gap: 3px; }
-.site-header nav a:hover, footer a:hover, .instruction-actions a:not(.action):hover { color: var(--blue); }
+.site-header nav a:hover, .instruction-actions a:not(.action):hover { color: var(--blue); }
 .header-actions { gap: 23px; }
 .github { justify-content: center; width: 32px; height: 44px; }
 .github:hover { transform: translateY(-2px); }
@@ -250,7 +250,7 @@ h2 { font-size: clamp(32px, 3vw, 44px); letter-spacing: -.04em; line-height: 1.3
 .instructions code { font-size: .9em; overflow-wrap: anywhere; }
 .instruction-actions { flex-wrap: wrap; gap: 20px; font-size: 14px; color: var(--subtle); }
 .instructions .action { display: inline-flex; min-width: 0; height: 46px; font-size: 15px; }
-.instruction-actions a:not(.action), .text-link, footer a:not(.wordmark) { gap: 4px; }
+.instruction-actions a:not(.action), .text-link { gap: 4px; }
 .text-link { color: var(--blue); margin-top: 20px; font-weight: 550; width: fit-content; }
 .text-link:hover { text-decoration: underline; text-underline-offset: 5px; }
 .questions { padding-bottom: 120px; }
@@ -272,12 +272,7 @@ summary:hover { color: var(--blue); }
 summary svg { transition: transform .3s var(--ease-out); }
 details[open] summary svg { transform: rotate(45deg); }
 .questions details p { margin: -6px 24px 22px 0; }
-footer {
-  padding: 76px 0 max(50px, env(safe-area-inset-bottom));
-  background: linear-gradient(#fcfdff, #eaf6ff66), url('/site/clouds.webp') center 61% / cover;
-}
-footer .page-width { display: flex; align-items: center; gap: 30px; color: #354967; font-size: 15px; }
-footer .wordmark { margin-right: auto; }
+.questions details .text-link { margin-top: 12px; }
 
 @media (max-width: 1050px) {
   .site-header { width: 92%; }
@@ -360,8 +355,6 @@ footer .wordmark { margin-right: auto; }
   .instruction-actions { font-size: 13px; gap: 16px; }
   .text-link { font-size: 14px; }
   summary { font-size: 16px; padding-block: 20px; }
-  footer .page-width { flex-wrap: wrap; gap: 22px; }
-  footer .wordmark { width: 100%; }
 }
 
 @media (max-width: 360px) {
