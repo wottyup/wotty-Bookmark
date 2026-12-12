@@ -14,7 +14,7 @@ import './footer.css'
 const repository = 'https://github.com/wottyup/wotty-Bookmark'
 const releases = `${repository}/releases`
 // The extension ZIP is published separately from the web build.
-const extensionVersion = '0.24.6'
+const extensionVersion = '0.26.4'
 const extensionUrl = `${releases}/download/v${extensionVersion}/wotty-bookmark-chrome-edge-${extensionVersion}.zip`
 const deploymentGuide = `${repository}/blob/main/infra/docs/deployment-recovery.md`
 
