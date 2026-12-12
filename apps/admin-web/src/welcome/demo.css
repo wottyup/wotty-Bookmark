@@ -92,11 +92,11 @@
   width: var(--drawer-width);
   transition: transform var(--slide), opacity .25s;
 }
-.library-drawer[inert] { transform: translateX(calc(100% + var(--inset))); opacity: 0; }
+.library-drawer[inert] { transform: translateX(calc(100% + var(--inset) + 44px)); opacity: 0; }
 .edge-toggle {
   position: absolute;
   top: 50%;
-  right: var(--inset);
+  right: 0;
   translate: 0 -50%;
   width: 44px;
   height: 44px;
@@ -104,19 +104,17 @@
   background: #fcfdff;
   border: 1px solid #fff;
   box-shadow: 0 0 0 1px #346bdb45, 0 2px 5px #0b244722, 0 6px 18px #091c4030;
-  transition: translate var(--slide), transform .18s var(--ease-out), background-color .18s;
+  transition: background-color .18s, box-shadow .18s;
 }
 .edge-toggle img { pointer-events: none; }
-.edge-toggle:focus-visible { outline: 3px solid #a5ceff; outline-offset: 2px; }
+.edge-toggle:focus-visible { outline: 3px solid #a5ceff; outline-offset: -4px; }
 @media (min-width: 681px) {
-  .edge-toggle[aria-expanded="true"] {
-    translate: calc(-1 * (var(--drawer-width) + var(--inset))) -50%;
-  }
+  .library-drawer { right: calc(var(--inset) + 44px); }
 }
 @media (hover: hover) {
-  .edge-toggle:hover { transform: scale(1.06); background: #edf5ff; }
+  .edge-toggle:hover { background: #edf5ff; box-shadow: 0 0 0 1px #346bdb70, 0 4px 16px #091c4030; }
 }
-.edge-toggle:active { transform: scale(.95); }
+.edge-toggle:active { background: #dceaff; }
 
 .demo-library {
   --surface: #fdfefe;
@@ -351,7 +349,7 @@
   .window-dots i { width: 10px; height: 10px; }
   .photo-brand { top: 24px; left: 24px; font-size: 20px; }
   .photo-brand img { width: 20px; height: 20px; }
-  .demo-hint { left: 24px; max-width: calc(100% - var(--drawer-width) - 64px); }
+  .demo-hint { left: 24px; max-width: calc(100% - var(--drawer-width) - 108px); }
   .address { width: 42%; }
 }
 
@@ -388,7 +386,7 @@
   .library-header { gap: 5px; }
   .library-header strong { font-size: 16px; }
   .library-list { margin-inline: -12px; padding-inline: 12px; }
-  .edge-toggle { top: 94px; right: 16px; }
+  .edge-toggle { top: 94px; }
   .features { margin-inline: 12px; }
 }
 
