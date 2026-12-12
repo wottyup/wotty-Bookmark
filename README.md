@@ -24,10 +24,11 @@ pnpm dev
 
 首次启动可能需要编译 Rust 依赖。`pnpm dev` 会等待 API 健康检查通过，再自动启动管理后台；终端出现 `[dev] API 已就绪，正在启动管理后台。` 后即可访问页面。
 
-默认只启动本地 Rust API 和管理后台：
+默认启动本地 Rust API 和网站：
 
-- 管理后台：http://localhost:56993/
-- 局域网管理后台：`http://<本机局域网 IP>:56993/`（例如 `http://192.168.15.22:56993/`）
+- [网站首页](http://localhost:56993/) 可体验书签侧边栏和查看安装指南，已登录时直接进入管理后台。随时可通过 [/welcome](http://localhost:56993/welcome) 打开产品介绍页。
+- 管理后台：http://localhost:56993/login
+- 局域网管理后台：`http://<本机局域网 IP>:56993/login`（例如 `http://192.168.15.22:56993/login`）
 - 侧边栏插件：桌面网页右侧边缘按钮常驻显示，点击后打开悬浮书签侧栏；鼠标停在侧栏内保持展开，移出后连续 3 秒无侧栏操作才自动收起，移回立即取消倒计时。扩展工具栏图标也可切换侧栏；页面布局不受影响。安卓 Edge 在普通网页点右侧悬浮按钮可打开书签面板；无法注入的网页可从扩展菜单打开独立书签页。
 - 云端书签按服务器账户保存在浏览器本地；新网页打开侧栏时先显示已缓存的书签，同时在后台读取最新数据。浏览器来源直接读取浏览器原生书签。
 - 搜索结果前 9 项显示编号；光标在搜索框内时，按 `Alt + Shift + 1–9` 直接在新标签页打开对应书签。点击搜索框右侧的键盘图标可自定义 Ctrl、Alt、Shift、⌘ / Win 组合，保存到当前设备；收起侧栏会清空搜索词。
@@ -69,7 +70,7 @@ docker compose --env-file infra/.env \
 
 数据库、书签数据和历史上传文件仍保存在 `bookmark-data` Docker 卷中；Caddy 证书保存在 `caddy-data` / `caddy-config` 卷中。镜像只包含程序和管理后台，不包含你的运行时数据库数据。详细步骤见 [`infra/docs/deployment-recovery.md`](infra/docs/deployment-recovery.md)。
 
-若只启动管理后台，可使用 `pnpm dev:frontend` 或 `pnpm dev:admin`。
+只预览产品首页和后台界面时，可在仓库根目录执行 `pnpm dev:frontend` 或 `pnpm dev:admin`。首页演示使用示例书签，刷新页面即可重置。
 
 ## 管理后台工作台
 

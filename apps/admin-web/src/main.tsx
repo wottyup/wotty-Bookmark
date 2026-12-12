@@ -1,16 +1,10 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import App from './App'
-import { applyAdminTheme, loadPreferences } from './preferences'
-import './styles.css'
-import './feature-pages.css'
-import './admin-ui.css'
-import './workspace-ui.css'
+import { loadStoredSession } from './session'
 
-applyAdminTheme(loadPreferences())
+const path = window.location.pathname.replace(/\/+$/, '') || '/'
+const isHome = path === '/' || path === '/index.html'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+if (path === '/welcome' || (isHome && !loadStoredSession())) {
+  void import('./welcome/main')
+} else {
+  void import('./admin')
+}

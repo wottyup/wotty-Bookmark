@@ -42,6 +42,7 @@ import { LibraryTrashPage } from './LibraryTrashPage'
 import { CategoryManagementPage } from './CategoryManagementPage'
 import { copyText } from './clipboard'
 import * as api from './api'
+import { loadStoredSession, persistSession } from './session'
 import { GlobalUiLocalization, translate, type Locale } from './i18n'
 import { applyAdminTheme, loadActiveSection, loadPreferences, saveActiveSection, savePreferences, loadSidebarCollapsed, saveSidebarCollapsed, type Preferences } from './preferences'
 import { confirmAdminAction, dismissAdminConfirmation, dismissAdminToast } from './admin-prompts'
@@ -156,33 +157,10 @@ function BrandLogo({ size = 20, src = '/logo.webp' }: { size?: number; src?: str
   )
 }
 
-const SESSION_STORAGE_KEY = 'bookmark-vault.session'
 const SESSION_RETRY_DELAY_MS = 3000
 
 type SessionCheckState = 'checking' | 'ready' | 'unavailable'
 type ServiceState = 'checking' | 'online' | 'offline'
-
-function loadStoredSession(): api.Session | null {
-  try {
-    const raw = localStorage.getItem(SESSION_STORAGE_KEY)
-    if (!raw) return null
-    const value = JSON.parse(raw) as Partial<api.Session>
-    if (!value.token || !value.user?.id || !value.user.loginIdentifier) return null
-    return value as api.Session
-  } catch {
-    localStorage.removeItem(SESSION_STORAGE_KEY)
-    return null
-  }
-}
-
-function persistSession(session: api.Session | null) {
-  try {
-    if (session) localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session))
-    else localStorage.removeItem(SESSION_STORAGE_KEY)
-  } catch {
-    // Private browsing or a storage quota error should not prevent login.
-  }
-}
 
 function App() {
   const validSections = ADMIN_SECTIONS
@@ -592,7 +570,7 @@ function LoginCard({ locale, notice, onLogin }: { locale: Locale; notice: string
   return (
     <main className="auth-page">
       <section className="auth-card"><form onSubmit={(event) => { event.preventDefault(); void submit() }}>
-        <div className="brand auth-brand"><span className="brand-mark"><BrandLogo size={18} /></span> {t('appName')}</div>
+        <a className="brand auth-brand" href="/welcome"><span className="brand-mark"><BrandLogo size={18} /></span> {t('appName')}</a>
         <p className="eyebrow">SELF-HOSTED BOOKMARK SYNC</p>
         <h1>{t('loginTitle')}</h1>
         <p className="muted">{t('loginDescription')}</p>

@@ -264,7 +264,7 @@ html:not([data-admin-theme='custom']) :is(button, .library-list-panel, .organiza
 .auth-page { padding: 24px; overflow-y: auto; background: var(--canvas); }
 .auth-card { width: min(420px, 100%); padding: 32px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); box-shadow: none; }
 .auth-card h1 { font-size: 24px; font-weight: 650; }
-.auth-brand { gap: 9px; padding: 0; font-size: 16px; }
+.auth-brand { gap: 9px; padding: 0; font-size: 16px; width: fit-content; text-decoration: none; }
 .auth-brand .brand-mark { width: 28px; height: 32px; }
 .auth-card input { min-height: 42px; }
 .modal-backdrop, .explorer-modal-backdrop { padding: 16px; background: rgb(17 25 40 / 35%); backdrop-filter: none; }
