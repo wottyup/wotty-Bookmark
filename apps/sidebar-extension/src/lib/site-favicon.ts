@@ -39,6 +39,7 @@ export function getSiteFaviconUrl(url: string): string | null {
 
 const faviconDiscoveryCache = new Map<string, Promise<string[]>>();
 const faviconAssetCache = new Map<string, Promise<SiteFaviconAsset | null>>();
+const pendingCacheReads = new Map<string, Promise<SiteFaviconAsset | null>>();
 const resolvedFaviconAssets = new Map<string, SiteFaviconAsset>();
 const latestServerLoads = new Map<string, string>();
 const MAX_CONCURRENT_FAVICON_LOOKUPS = 4;
@@ -92,7 +93,8 @@ async function readCachedFavicon(origin: string): Promise<SiteFaviconAsset | und
     if (!source || (kind !== 'image' && kind !== 'svg')) return undefined;
     const asset: SiteFaviconAsset = { kind, source };
     if (await isRenderableFavicon(asset)) return asset;
-    await cache.delete(getFaviconCacheRequest(origin));
+    // A concurrent server refresh may have already replaced the invalid entry.
+    if (!resolvedFaviconAssets.has(origin)) await cache.delete(getFaviconCacheRequest(origin));
     return undefined;
   } catch {
     return undefined;
@@ -138,6 +140,30 @@ export function getCachedSiteFavicon(url: string): SiteFaviconAsset | null {
   return resolvedFaviconAssets.get(getFaviconOrigin(url) ?? '') ?? null;
 }
 
+/** Restore only local data. Hidden sidebar rows can start this before the drawer opens. */
+export async function restoreCachedSiteFavicon(url: string): Promise<SiteFaviconAsset | null> {
+  const origin = getFaviconOrigin(url);
+  if (!origin) return null;
+  const current = resolvedFaviconAssets.get(origin);
+  if (current) return current;
+  const pending = pendingCacheReads.get(origin);
+  if (pending) return pending;
+
+  const read = readCachedFavicon(origin).then(asset => {
+    // A newer server or manual refresh can finish while the disk image decodes.
+    const latest = resolvedFaviconAssets.get(origin);
+    if (latest) return latest;
+    if (asset) resolvedFaviconAssets.set(origin, asset);
+    return asset ?? null;
+  });
+  pendingCacheReads.set(origin, read);
+  try {
+    return await read;
+  } finally {
+    pendingCacheReads.delete(origin);
+  }
+}
+
 export async function loadSiteFavicon(url: string, options: { connection?: BackendConnection | null; revision?: number; forceRefresh?: boolean; signal?: AbortSignal } = {}): Promise<SiteFaviconAsset | null> {
   options.signal?.throwIfAborted();
   const origin = getFaviconOrigin(url);
@@ -146,6 +172,8 @@ export async function loadSiteFavicon(url: string, options: { connection?: Backe
     const requestKey = JSON.stringify([options.connection.serverUrl, options.connection.loginIdentifier, options.connection.token, options.revision ?? 0]);
     latestServerLoads.set(origin, requestKey);
     const shared = await loadServerFavicon(options.connection, origin, options.revision ?? 0);
+    const current = resolvedFaviconAssets.get(origin);
+    if (shared && current?.kind === shared.kind && current.source === shared.source) return current;
     if (shared && await isRenderableFavicon(shared)) {
       if (latestServerLoads.get(origin) === requestKey) {
         const previous = resolvedFaviconAssets.get(origin);
@@ -166,7 +194,7 @@ export async function loadSiteFavicon(url: string, options: { connection?: Backe
   if (cached) return cached.then(share);
   const loading: Promise<SiteFaviconAsset | null> = Promise.resolve().then(async () => {
     options.signal?.throwIfAborted();
-    const persisted = options.forceRefresh ? undefined : await readCachedFavicon(origin);
+    const persisted = options.forceRefresh ? undefined : await restoreCachedSiteFavicon(url);
     if (persisted) return persisted;
     const asset = await queueFaviconLookup(() => fetchSiteFaviconAsset(url, options.signal));
     options.signal?.throwIfAborted();

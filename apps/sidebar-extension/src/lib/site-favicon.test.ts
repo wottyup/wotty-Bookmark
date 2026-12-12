@@ -123,13 +123,53 @@ describe('site favicon helpers', () => {
     expect(styles).toMatch(/\.site-favicon\s*\{[\s\S]*width:\s*16px;[\s\S]*height:\s*16px;/);
   });
 
-  it('persists one favicon asset per site origin for reuse across side-panel reloads', () => {
-    const source = readFileSync(resolve(import.meta.dirname, 'site-favicon.ts'), 'utf8');
+  it('shares one disk read for the same site across prewarm, opening and later folder expansion', async () => {
+    vi.resetModules();
+    const source = 'data:image/png;base64,cached';
+    const match = vi.fn(async () => new Response(source, { headers: { 'x-wotty-favicon-kind': 'image' } }));
+    vi.stubGlobal('caches', { open: async () => ({ match }) });
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const { restoreCachedSiteFavicon, loadSiteFavicon, getCachedSiteFavicon } = await import('./site-favicon');
+    const icons = await Promise.all([
+      restoreCachedSiteFavicon('https://cached.test/a'),
+      restoreCachedSiteFavicon('https://cached.test/b'),
+      loadSiteFavicon('https://cached.test/c'),
+    ]);
+    expect(icons.every(icon => icon?.source === source)).toBe(true);
+    expect(getCachedSiteFavicon('https://cached.test/d')?.source).toBe(source);
+    await restoreCachedSiteFavicon('https://cached.test/e');
+    expect(match).toHaveBeenCalledOnce();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(loadServerFavicon).not.toHaveBeenCalled();
+  });
 
-    expect(source).toContain("caches.open(FAVICON_CACHE_NAME)");
-    expect(source).toContain("faviconAssetCache.get(origin)");
-    expect(source).toContain("faviconAssetCache.set(origin, loading)");
-    expect(source).toContain("x-wotty-favicon-kind");
+  it.each(['valid', 'broken'])('keeps the newer server icon when a %s disk entry finishes decoding last', async status => {
+    vi.resetModules();
+    let finish!: (response: Response) => void;
+    const pending = new Promise<Response>(resolve => { finish = resolve; });
+    const remove = vi.fn();
+    vi.stubGlobal('caches', { open: async () => ({ match: () => pending, put: vi.fn(), delete: remove }) });
+    vi.stubGlobal('Image', class {
+      naturalWidth = 16;
+      naturalHeight = 16;
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      set src(value: string) {
+        queueMicrotask(() => value.endsWith('broken') ? this.onerror?.() : this.onload?.());
+      }
+    });
+    const { restoreCachedSiteFavicon, loadSiteFavicon, getCachedSiteFavicon } = await import('./site-favicon');
+    const url = 'https://cached.test';
+    const reading = restoreCachedSiteFavicon(url);
+    const connection = { serverUrl: 'https://library.test', token: 'token', loginIdentifier: 'qa', connectedAt: '' };
+    const updated = { kind: 'image' as const, source: 'data:image/png;base64,new' };
+    vi.mocked(loadServerFavicon).mockResolvedValueOnce(updated);
+    await loadSiteFavicon(url, { connection });
+    finish(new Response('data:image/png;base64,' + status, { headers: { 'x-wotty-favicon-kind': 'image' } }));
+    await expect(reading).resolves.toEqual(updated);
+    expect(getCachedSiteFavicon(url)).toEqual(updated);
+    expect(remove).not.toHaveBeenCalled();
   });
 
   it('limits simultaneous site lookups and tries the small favicon first', async () => {

@@ -3,14 +3,15 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Favicon, FaviconProvider } from './Favicon';
-import { getCachedSiteFavicon, loadSiteFavicon, type SiteFaviconAsset } from '../lib/site-favicon';
+import { getCachedSiteFavicon, loadSiteFavicon, restoreCachedSiteFavicon, type SiteFaviconAsset } from '../lib/site-favicon';
 
-vi.mock('../lib/site-favicon', () => ({ loadSiteFavicon: vi.fn(), getCachedSiteFavicon: vi.fn() }));
+vi.mock('../lib/site-favicon', () => ({ loadSiteFavicon: vi.fn(), getCachedSiteFavicon: vi.fn(), restoreCachedSiteFavicon: vi.fn() }));
 let root: Root, host: HTMLDivElement;
 const connection = { serverUrl: 'https://bookmarks.test', token: 'sidebar-token', loginIdentifier: 'qa', connectedAt: '' };
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.mocked(getCachedSiteFavicon).mockReset().mockReturnValue(null);
+  vi.mocked(restoreCachedSiteFavicon).mockReset().mockResolvedValue(null);
   vi.mocked(loadSiteFavicon).mockReset().mockResolvedValue(null);
   host = document.createElement('div'); document.body.append(host); root = createRoot(host);
 });
@@ -52,4 +53,22 @@ it('uses cached icons for a hidden panel or drag preview without starting a look
   await render(1, 'https://site.test', false);
   expect(host.querySelector('img')?.src).toBe('data:image/png;base64,cached');
   expect(loadSiteFavicon).not.toHaveBeenCalled();
+});
+
+it('prepares disk icons while hidden and keeps them visible until a server update arrives', async () => {
+  const cached = { kind: 'image' as const, source: 'data:image/png;base64,cached' };
+  vi.mocked(restoreCachedSiteFavicon).mockResolvedValueOnce(cached);
+  await render(1, 'https://site.test', false);
+  const image = host.querySelector('img');
+  expect(image?.src).toBe(cached.source);
+  expect(loadSiteFavicon).not.toHaveBeenCalled();
+
+  let finish!: (asset: SiteFaviconAsset) => void;
+  vi.mocked(loadSiteFavicon).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  await render(1);
+  expect(host.querySelector('img')).toBe(image);
+  expect(image?.src).toBe(cached.source);
+  await act(async () => finish({ kind: 'image', source: 'data:image/png;base64,updated' }));
+  expect(image?.src).toBe('data:image/png;base64,updated');
+  expect(restoreCachedSiteFavicon).toHaveBeenCalledTimes(1);
 });

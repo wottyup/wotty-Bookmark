@@ -1,7 +1,7 @@
 import { BookmarkIcon as Bookmark } from './BookmarkIcon';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { BackendConnection } from '../lib/backend';
-import { getCachedSiteFavicon, loadSiteFavicon, type SiteFaviconAsset } from '../lib/site-favicon';
+import { getCachedSiteFavicon, loadSiteFavicon, restoreCachedSiteFavicon, type SiteFaviconAsset } from '../lib/site-favicon';
 
 const FaviconContext = createContext<{ connection: BackendConnection | null; revision: number }>({ connection: null, revision: 0 });
 
@@ -15,6 +15,17 @@ export function Favicon({ url, enabled }: { url: string; enabled: boolean }) {
   const scope = JSON.stringify([connection?.serverUrl, connection?.loginIdentifier, connection?.token]);
   const [loaded, setLoaded] = useState<{ url: string; scope: string; asset: SiteFaviconAsset | null }>(() => ({ url, scope, asset: getCachedSiteFavicon(url) }));
   const asset = loaded.url === url && loaded.scope === scope ? loaded.asset : getCachedSiteFavicon(url);
+  useEffect(() => {
+    let active = true;
+    void restoreCachedSiteFavicon(url).then(cached => {
+      if (!active || !cached) return;
+      setLoaded(current => current.url === url && current.scope === scope && current.asset
+        ? current
+        : { url, scope, asset: cached });
+    });
+    return () => { active = false; };
+  }, [url, scope]);
+
   useEffect(() => {
     if (!enabled) return;
     let active = true;
